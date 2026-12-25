@@ -9,6 +9,7 @@ namespace fs  = std::filesystem;
 
 
 void Scanner::Traverse(const string& dirpath){
+    size_t cnt = 0;
 
     // this struct will differentiate a file from folder
     // struct stat sb;
@@ -29,9 +30,16 @@ void Scanner::Traverse(const string& dirpath){
         // }
 
 
+        fs::path outfilename (entry.path());
+
+
+
         if(entry.is_regular_file()){
-            cout << entry.path().filename() << endl;
+            cout << outfilename.filename() << endl;
+            cnt+=1;
         }
+
+        cout << cnt << endl;
     }
 
 
