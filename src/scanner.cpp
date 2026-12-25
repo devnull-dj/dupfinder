@@ -11,21 +11,26 @@ namespace fs  = std::filesystem;
 void Scanner::Traverse(const string& dirpath){
 
     // this struct will differentiate a file from folder
-    struct stat sb;
+    // struct stat sb;
 
     // loop until all items of folders are read
-    for(const auto& entry: fs::directory_iterator(dirpath)){
+    for(const auto& entry: fs::recursive_directory_iterator(dirpath)){
 
 
         // convert path to const char * in subsequent lines
-        filesystem::path outfilename = entry.path();
-        string outfilename_str = outfilename.string();
-        const char* dirpath = outfilename_str.c_str();
+        // filesystem::path outfilename = entry.path();   //entry.path is returning complete path of the current folder 
+        // string outfilename_str = outfilename.string(); // making it string here
+        // const char* dirpath = outfilename_str.c_str(); //c_str() returns a pointer to a null-terminated C-style character array representing the contents of the string.
 
 
-        // test whther path points to no folder or not, if yes than display path
-        if(stat(dirpath, &sb) == 0 && !(sb.st_mode & S_IFDIR)){
-            cout << dirpath << endl;
+        // // test whther path points to non-folder or not, if yes than display path
+        // if(stat(dirpath, &sb) == 0 && !(sb.st_mode & S_IFDIR)){
+        //     cout << dirpath << endl;
+        // }
+
+
+        if(entry.is_regular_file()){
+            cout << entry.path().filename() << endl;
         }
     }
 
