@@ -4,18 +4,18 @@
 using namespace std;
 
 
-int main(void){
-
-    Scanner *sc = new Scanner();
-
-    string input;
-    cout << "Enter directory path: ";
-    getline(cin, input);
+int main(int argc, char* argv[]){
+    if (argc < 2) {
+        cerr << "Usage: " << argv[0] << " <directory>\n";
+        return 1;
+    }
+    
+    string dirpath = argv[1];
+    
 
     // calling traverse
-    sc->Traverse(input);
-
-    delete sc;
+    Scanner sc;
+    sc.Traverse(dirpath);
 
 }
 

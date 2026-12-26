@@ -1,10 +1,12 @@
 #include "scanner.hpp"
+#include "hasher.hpp"
 #include <iostream>
 #include <filesystem>
-#include <sys/stat.h>
+#include <openssl/sha.h>
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <iomanip>
 
 
 
@@ -15,7 +17,7 @@ namespace fs  = std::filesystem;
 struct FileInfo{
     fs::path filePath;
     uintmax_t size{};
-
+    string hash;
 };
 
 auto truncate = [](const string& s, size_t max) {
@@ -23,9 +25,6 @@ auto truncate = [](const string& s, size_t max) {
 };
 
 void Scanner::Traverse(const string& dirpath){
-
-    // this struct will differentiate a file from folder
-    // struct stat sb;
 
     unordered_map<uintmax_t, vector<FileInfo>> sizeGroups;
 
@@ -37,45 +36,44 @@ void Scanner::Traverse(const string& dirpath){
 
         if(entry.is_regular_file()){
             // cout << outfilename.filename() << "---" << entry.file_size() << endl;
-            // cnt+=1;
-            sizeGroups[entry.file_size()].push_back({entry.path(), entry.file_size()});
+            sizeGroups[entry.file_size()].push_back({entry.path(), entry.file_size(), {}});
         }
 
     }
 
-    // cout << "{\n";
-    // for (const auto& [sizes, files] : sizeGroups) {
-    //     if(files.size() > 1){
-    //         cout << sizes << " : ";
-    //         cout << "[";
-    //         for(const auto& f : files){
-    //             cout << f.filePath << ",";
-    //         }
-    //         cout << "],";
-    //         cout << "\n";
-    //     }
-    // }
+    bool found = false;
 
-    // cout << "}\n";
+        // header
+    cout << left << setw(10) << "Size" << " | " << setw(55) << "Files" << "\n\n";
 
-    #include <iomanip>
-
-    // header
-    cout << left << setw(10) << "Size" << " | " << setw(55) << "Files" << "\n";
-    // cout << string(70, '=') << "\n";
-
-    for (const auto& [size, files] : sizeGroups) {
+    for (auto& [size, files] : sizeGroups) {
         if (files.size() < 2) continue;
 
-        // build the "file1, file2, file3" string
-        string fileList;
-        for (size_t i = 0; i < files.size(); ++i) {
-            if (i) fileList += ", ";
-            fileList += truncate(files[i].filePath.string(), 100);
-        }
-        cout << string(100, '-') << "\n";
+        // group by hash to find true duplicates
+        unordered_map<string, vector<fs::path>> byHash;
+        for (const auto& f : files)
+            byHash[f.hash].push_back(f.filePath);
 
-         cout << left << setw(10) << size << " | " << setw(55) << fileList << "\n";
-    }   
+        for (const auto& [h, dups] : byHash) {
+            if (dups.size() < 2) {
+                continue;
+            };
+
+            // build the file list string
+            found = true;
+            string fileList;
+            for (size_t i = 0; i < dups.size(); ++i) {
+                if (i) fileList += ", ";
+                fileList += truncate(dups[i].string(), 100);
+            }
+            cout << string(100, '-') << "\n";
+            cout << left << setw(10) << size << " | " << setw(55)
+                 << fileList << "  [" << h.substr(0, 12) << "]\n";
+        }
+    }
+
+    if (!found){
+        cout << "No duplicate files exists.\n";
+    }
 
 }

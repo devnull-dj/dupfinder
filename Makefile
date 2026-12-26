@@ -1,12 +1,43 @@
-clang++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/scanner.cpp src/hasher.cpp src/duplicate_finder.cpp 
--o dupfinder
 
+.PHONY: all configure build run clean rebuild install
 
-# for running first time
-cmake -S . -B build
+CMAKE := cmake
+BUILD_DIR := build
+BINARY := $(BUILD_DIR)/dupfinder
+INSTALL_DIR := $(HOME)/.local/bin
 
-#after modifying code also at staring
-cmake --build build
+# Detect Homebrew OpenSSL on macOS
+OPENSSL_PREFIX := $(shell brew --prefix openssl@3 2>/dev/null)
 
-#run
-./build/dupfinder .
+# Configure CMake
+configure:
+ifeq ($(OPENSSL_PREFIX),)
+	$(CMAKE) -S . -B $(BUILD_DIR)
+else
+	$(CMAKE) -S . -B $(BUILD_DIR) -DOPENSSL_ROOT_DIR=$(OPENSSL_PREFIX)
+endif
+
+# Build project
+build:
+	$(CMAKE) --build $(BUILD_DIR)
+
+# Default target
+all: configure build
+
+# Run utility
+run: build
+	./$(BINARY) $(or $(DIR),.)
+
+# Clean build files
+clean:
+	rm -rf $(BUILD_DIR)
+
+# Rebuild project
+rebuild: clean all
+
+# Install executable
+install: build
+	mkdir -p $(INSTALL_DIR)
+	cp $(BINARY) $(INSTALL_DIR)/dedup
+	@echo "DupFinder installed to $(INSTALL_DIR)/dedup"
+	@echo "Make sure $(INSTALL_DIR) is in your PATH."
