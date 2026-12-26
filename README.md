@@ -220,8 +220,6 @@ Size         | Files
 372732483    | /path/to/file1.mp4, /path/to/file2.mp4
 164379721    | /path/to/file3.mp4, /path/to/file4.mp4
 
-![alt text](image.png)
-
 ## Current Status
 
 **Version:** 0.1.0 — Initial Release Development
@@ -234,7 +232,15 @@ Contributions, suggestions, bug reports, and improvements are welcome.
 
 Feel free to open an issue or submit a pull request.
 
-## License
+## Demo
+
+Here's DupFinder identifying duplicate files directly
+from the terminal.
+
+![DupFinder Demo](docs/images/output.png)
+![DupFinder Demo](docs/images/build.png)
+![DupFinder Demo](docs/images/build-with-tests.png)
+![DupFinder Demo](docs/images/tests.png)
 
 ## License
 
