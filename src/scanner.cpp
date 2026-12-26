@@ -18,7 +18,9 @@ struct FileInfo{
 
 };
 
-
+auto truncate = [](const string& s, size_t max) {
+    return s.size() <= max ? s : s.substr(0, max - 3) + "...";
+};
 
 void Scanner::Traverse(const string& dirpath){
 
@@ -31,19 +33,6 @@ void Scanner::Traverse(const string& dirpath){
     for(const auto& entry: fs::recursive_directory_iterator(dirpath, 
         fs::directory_options::skip_permission_denied)){
 
-
-        // convert path to const char * in subsequent lines
-        // filesystem::path outfilename = entry.path();   //entry.path is returning complete path of the current folder 
-        // string outfilename_str = outfilename.string(); // making it string here
-        // const char* dirpath = outfilename_str.c_str(); //c_str() returns a pointer to a null-terminated C-style character array representing the contents of the string.
-
-
-        // // test whther path points to non-folder or not, if yes than display path
-        // if(stat(dirpath, &sb) == 0 && !(sb.st_mode & S_IFDIR)){
-        //     cout << dirpath << endl;
-        // }
-
-
         fs::path outfilename (entry.path());
 
         if(entry.is_regular_file()){
@@ -54,19 +43,39 @@ void Scanner::Traverse(const string& dirpath){
 
     }
 
-    cout << "{\n";
-    for (const auto& [sizes, files] : sizeGroups) {
-        if(files.size() > 1){
-            cout << sizes << " : ";
-            cout << "[";
-            for(const auto& f : files){
-                cout << f.filePath << ",";
-            }
-            cout << "],";
-            cout << "\n";
-        }
-    }
+    // cout << "{\n";
+    // for (const auto& [sizes, files] : sizeGroups) {
+    //     if(files.size() > 1){
+    //         cout << sizes << " : ";
+    //         cout << "[";
+    //         for(const auto& f : files){
+    //             cout << f.filePath << ",";
+    //         }
+    //         cout << "],";
+    //         cout << "\n";
+    //     }
+    // }
 
-    cout << "}\n";
+    // cout << "}\n";
+
+    #include <iomanip>
+
+    // header
+    cout << left << setw(10) << "Size" << " | " << setw(55) << "Files" << "\n";
+    // cout << string(70, '=') << "\n";
+
+    for (const auto& [size, files] : sizeGroups) {
+        if (files.size() < 2) continue;
+
+        // build the "file1, file2, file3" string
+        string fileList;
+        for (size_t i = 0; i < files.size(); ++i) {
+            if (i) fileList += ", ";
+            fileList += truncate(files[i].filePath.string(), 100);
+        }
+        cout << string(100, '-') << "\n";
+
+         cout << left << setw(10) << size << " | " << setw(55) << fileList << "\n";
+    }   
 
 }
