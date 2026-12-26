@@ -72,8 +72,43 @@ void Scanner::Traverse(const string& dirpath){
         }
     }
 
-    if (!found){
+    if (!found) {
         cout << "No duplicate files exists.\n";
+        return;
     }
+
+    cout << "\nDelete duplicates? (y/n): ";
+    char choice;
+    cin >> choice;
+
+    if (choice != 'y' && choice != 'Y') {
+        cout << "No files deleted.\n";
+        return;
+    }
+
+    size_t deleted = 0;
+    for (auto& [size, files] : sizeGroups) {
+        if (files.size() < 2) continue;
+
+        unordered_map<string, vector<fs::path>> byHash;
+        for (const auto& f : files)
+            byHash[f.hash].push_back(f.filePath);
+
+        for (auto& [h, dups] : byHash) {
+            if (dups.size() < 2) continue;
+
+            // keep dups[0] as original, delete the rest
+            for (size_t i = 1; i < dups.size(); ++i) {
+                if (fs::remove(dups[i])) {
+                    cout << "  Deleted: " << dups[i].string() << "\n";
+                    deleted++;
+                } else {
+                    cerr << "  Failed to delete: " << dups[i].string() << "\n";
+                }
+            }
+        }
+    }
+
+    cout << "\n" << deleted << " duplicate(s) deleted.\n";   
 
 }

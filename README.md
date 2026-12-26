@@ -177,21 +177,46 @@ dedup /path/to/directory
 
 > **Note:** `make install` installs the executable, but it does not automatically modify your shell configuration or PATH. You only need to configure PATH once.
 
-## How It Works
+## Features
 
-1. Recursively traverse the specified directory.
-2. Collect information about the discovered files.
-3. Calculate SHA-256 hashes.
-4. Identify files that share the same hash.
-5. Display duplicate groups in the terminal.
+- Recursively scan directories.
+- Identify duplicate files using SHA-256 hashing.
+- Detect duplicates regardless of filename or extension.
+- Group and display duplicate files in a terminal table.
+- Interactive deletion with user confirmation (`Y/N`).
+- Retain one copy while removing the remaining duplicates.
 
 Files with identical content can be identified even when their names or extensions differ.
 
+**Note:** DupFinder asks for user confirmation before deleting duplicate files.
+
+## How It Works
+
+1. Recursively scan the specified directory.
+2. Collect information about discovered files.
+3. Calculate SHA-256 hashes.
+4. Group files with identical content.
+5. Display duplicate groups in the terminal.
+6. Ask the user whether to delete duplicate copies.
+7. If confirmed, retain one copy and delete the remaining duplicates.
+
+## ⚠️ Important: File Deletion Warning
+
+DupFinder can permanently delete duplicate files after receiving user confirmation (`Y/N`).
+
+- Review the duplicate groups carefully before confirming deletion.
+- Make sure you have backups of any important files.
+- DupFinder retains one copy from each duplicate group and deletes the remaining copies when you confirm.
+
+**Warning:** File deletion is permanent. Deleted files may not be recoverable. Use DupFinder carefully and always back up important data before running deletion.
+
 ## Current Status
 
-**Version:** 0.1.0 — Initial development
+**Version:** 0.1.0 — Initial Release
 
-DupFinder is an early version of the project. The focus is currently on reliable file scanning, content hashing, and duplicate identification.
+DupFinder currently supports recursive file scanning, SHA-256-based duplicate detection, terminal output, and interactive duplicate deletion with user confirmation.
+
+This is the first version of the project. Further improvements and features are planned.
 
 ## Future Improvements
 
