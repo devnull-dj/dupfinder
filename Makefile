@@ -1,13 +1,18 @@
 
-.PHONY: all configure build run clean rebuild install
+.PHONY: all configure build run install clean rebuild
 
 CMAKE := cmake
 BUILD_DIR := build
 BINARY := $(BUILD_DIR)/dupfinder
-INSTALL_DIR := $(HOME)/.local/bin
+
+PREFIX ?= $(HOME)/.local
+BINDIR ?= $(PREFIX)/bin
 
 # Detect Homebrew OpenSSL on macOS
 OPENSSL_PREFIX := $(shell brew --prefix openssl@3 2>/dev/null)
+
+# Default target
+all: build
 
 # Configure CMake
 configure:
@@ -17,27 +22,26 @@ else
 	$(CMAKE) -S . -B $(BUILD_DIR) -DOPENSSL_ROOT_DIR=$(OPENSSL_PREFIX)
 endif
 
-# Build project
-build:
+# Build DupFinder
+build: configure
 	$(CMAKE) --build $(BUILD_DIR)
 
-# Default target
-all: configure build
-
-# Run utility
+# Run DupFinder
+# Usage: make run DIR=/path/to/directory
 run: build
 	./$(BINARY) $(or $(DIR),.)
+
+# Install executable as 'dedup'
+install: build
+	mkdir -p $(BINDIR)
+	install -m 755 $(BINARY) $(BINDIR)/dedup
+	@echo "DupFinder installed to $(BINDIR)/dedup"
+	@echo "Ensure $(BINDIR) is in your PATH."
 
 # Clean build files
 clean:
 	rm -rf $(BUILD_DIR)
 
-# Rebuild project
-rebuild: clean all
-
-# Install executable
-install: build
-	mkdir -p $(INSTALL_DIR)
-	cp $(BINARY) $(INSTALL_DIR)/dedup
-	@echo "DupFinder installed to $(INSTALL_DIR)/dedup"
-	@echo "Make sure $(INSTALL_DIR) is in your PATH."
+# Clean and rebuild
+rebuild: clean
+	$(MAKE) build
