@@ -240,7 +240,7 @@ from the terminal.
 ![DupFinder Demo](docs/images/output.png)
 ![DupFinder Demo](docs/images/build.png)
 ![DupFinder Demo](docs/images/build-with-tests.png)
-![DupFinder Demo](docs/images/tests.png)
+![DupFinder Demo](docs/images/passed-tests.png)
 
 ## License
 
