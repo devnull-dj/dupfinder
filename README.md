@@ -4,14 +4,6 @@ A lightweight command-line utility written in C++ to find duplicate files based 
 
 DupFinder recursively scans a directory, hashes files using SHA-256, identifies files with identical content, and displays duplicate groups directly in the terminal.
 
-## Features
-
-- Recursively scan directories.
-- Identify duplicate files using SHA-256 hashing.
-- Detect duplicates regardless of filename or extension.
-- Display duplicate file groups in the terminal.
-- Lightweight command-line interface.
-
 ## Tech Stack
 
 - **Language:** C++17
@@ -31,7 +23,6 @@ dupfinder/
 │   ├── main.cpp
 │   ├── scanner.cpp
 │   ├── hasher.cpp
-│   └── duplicate_finder.cpp
 ├── CMakeLists.txt
 ├── Makefile
 ├── README.md
