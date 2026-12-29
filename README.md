@@ -258,6 +258,13 @@ from the terminal.
 ![DupFinder Demo](docs/images/build-with-tests.png)
 ![DupFinder Demo](docs/images/passed-tests.png)
 
+
+If the build fails with an error referencing
+`/opt/homebrew/opt/openssl@3/lib/libcrypto.dylib`,
+refer to the [Linux Build Troubleshooting Guide](docs/troubleshooting/linux-build-issue.md)
+for the root cause and temporary workaround.
+
+
 ## License
 
 DupFinder is licensed under the MIT License.
